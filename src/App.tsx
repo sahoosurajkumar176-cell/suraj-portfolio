@@ -2,7 +2,7 @@ import HeroSection from './sections/HeroSection';
 import MarqueeSection from './sections/MarqueeSection';
 import AboutSection from './sections/AboutSection';
 import ServicesSection from './sections/ServicesSection';
-import ProjectsSection from './sections/ProjectsSection';
+import WebsitesSection from './sections/WebsitesSection';
 import ContactModal from './components/ContactModal';
 import LiquidGlassCursor from './components/LiquidGlassCursor';
 import { ContactModalProvider } from './context/ContactModalContext';
@@ -16,7 +16,7 @@ export default function App() {
         <MarqueeSection />
         <AboutSection />
         <ServicesSection />
-        <ProjectsSection />
+        <WebsitesSection />
         <ContactModal />
       </div>
     </ContactModalProvider>

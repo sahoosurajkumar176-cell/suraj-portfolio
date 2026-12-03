@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AERIS Sky Homes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Marcellus&family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="dive-canvas" aria-label="Endless photographic journey through AERIS Sky Homes"></canvas>
+
+  <div class="shade shade--top" aria-hidden="true"></div>
+  <div class="shade shade--bottom" aria-hidden="true"></div>
+
+  <div class="ui-layer" id="ui-layer">
+    <header class="top-bar ui-enter ui-enter--nav">
+      <nav class="nav-links nav-links--left" aria-label="Primary left">
+        <a href="#find-your-sky" class="nav-link">Find Your Sky</a>
+        <a href="#get-in-touch" class="nav-link">Get in Touch</a>
+      </nav>
+
+      <div class="wordmark">
+        <div class="wordmark__title">AERIS</div>
+        <div class="wordmark__sub">SKY HOMES</div>
+      </div>
+
+      <nav class="nav-links nav-links--right" aria-label="Primary right">
+        <a href="#global-residences" class="nav-link">Global Residences</a>
+        <a href="#view-projects" class="nav-link">View Projects</a>
+      </nav>
+    </header>
+
+    <section class="chapter-block ui-enter ui-enter--headline" aria-live="polite">
+      <div class="chapter-label-row" id="chapter-label-row">
+        <span class="chapter-hairline" aria-hidden="true"></span>
+        <span class="chapter-label" id="chapter-label">01 · The Tower</span>
+      </div>
+      <h1 class="headline" id="headline">
+        <span class="headline-row"><span class="headline-line" id="headline-line-1">Fall Into</span></span>
+        <span class="headline-row"><span class="headline-line" id="headline-line-2">the Sky</span></span>
+      </h1>
+    </section>
+
+    <div class="cards-dock ui-enter ui-enter--cards">
+      <button type="button" class="card card--next" id="next-card" aria-label="Dive to next space">
+        <img
+          class="card__thumb"
+          id="next-thumb"
+          src=""
+          alt=""
+          width="96"
+          height="74"
+        />
+        <div class="card__meta">
+          <div class="card__eyebrow">NEXT</div>
+          <div class="card__text-group" id="next-text-group">
+            <div class="card__title" id="next-title">Infinity Pool</div>
+            <div class="card__line" id="next-line">Heated, 25 m, level 52</div>
+          </div>
+        </div>
+        <span class="card__arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+            <path d="M2 5H8M8 5L5.2 2.2M8 5L5.2 7.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      </button>
+
+      <div class="card card--height" aria-label="Current elevation above sea level">
+        <div class="card__height-row">
+          <span class="card__height-value" id="height-value">232</span><span class="card__height-unit">m</span>
+        </div>
+        <div class="card__height-label">above sea level</div>
+      </div>
+    </div>
+
+    <aside class="height-ruler ui-enter ui-enter--ruler" id="height-ruler" aria-hidden="true">
+      <div class="ruler__track">
+        <div class="ruler__line"></div>
+        <div class="ruler__ticks" id="ruler-ticks"></div>
+        <div class="ruler__dot" id="ruler-dot"></div>
+      </div>
+    </aside>
+
+    <div class="scroll-hint ui-enter ui-enter--hint" id="scroll-hint" aria-hidden="true">
+      <div class="scroll-hint__mouse">
+        <span class="scroll-hint__dot"></span>
+      </div>
+      <div class="scroll-hint__text">SCROLL TO DIVE IN</div>
+    </div>
+  </div>
+
+  <div class="loader" id="loader" role="status" aria-label="Loading AERIS Sky Homes">
+    <div class="loader__wordmark">AERIS</div>
+    <div class="loader__bar">
+      <div class="loader__fill" id="loader-fill"></div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

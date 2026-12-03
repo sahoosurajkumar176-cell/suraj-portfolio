@@ -35,10 +35,17 @@ export default function LiquidGlassCursor() {
     const handleMouseMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
+
+      // Hide custom glass cursor when pointer enters an embedded live-preview iframe
+      const target = e.target as HTMLElement | null;
+      if (target?.tagName === 'IFRAME') {
+        setIsVisible(false);
+        return;
+      }
+
       if (!isVisible) setIsVisible(true);
 
       // Detect interactive elements for transparent glass loupe expansion
-      const target = e.target as HTMLElement | null;
       if (target) {
         const isInteractive = Boolean(
           target.closest(

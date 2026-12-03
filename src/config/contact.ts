@@ -2,8 +2,9 @@ export interface ServiceOption {
   id: string;
   number: string;
   name: string;
-  minFare: number;
-  maxFare: number;
+  subtitle: string;
+  minFare?: number;
+  maxFare?: number;
 }
 
 export const CONTACT_CONFIG = {
@@ -16,39 +17,22 @@ export const CONTACT_CONFIG = {
 
 export const SERVICE_OPTIONS: ServiceOption[] = [
   {
-    id: 'web-dev',
+    id: 'digital-solutions',
     number: '01',
-    name: 'Website Development',
-    minFare: 3499,
-    maxFare: 7999,
+    name: 'Digital Solutions',
+    subtitle: 'Websites, Menus, Systems & Automation',
   },
   {
-    id: 'ai-automation',
+    id: 'marketing-brand-growth',
     number: '02',
-    name: 'AI & Business Automation',
-    minFare: 3499,
-    maxFare: 6999,
+    name: 'Marketing & Brand Growth',
+    subtitle: 'Social Media, Branding, Content & Ads',
   },
   {
-    id: 'motion-animation',
+    id: 'events-experiences',
     number: '03',
-    name: 'Motion & Web Animation',
-    minFare: 2999,
-    maxFare: 5999,
-  },
-  {
-    id: 'ui-ux-brand',
-    number: '04',
-    name: 'UI/UX & Brand Design',
-    minFare: 2499,
-    maxFare: 4999,
-  },
-  {
-    id: 'web-maintenance',
-    number: '05',
-    name: 'Website Maintenance',
-    minFare: 1999,
-    maxFare: 3999,
+    name: 'Events & Experiences',
+    subtitle: 'Weddings, Parties, Corporate & Production',
   },
 ];
 

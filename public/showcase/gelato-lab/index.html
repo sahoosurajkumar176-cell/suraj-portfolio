@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gelato Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --u: 1px;
+      --hs: 900;
+      --bg: #9C8FD0;
+      --ink: #34284A;
+      --copy-top: 0;
+      --title-top: 0;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #9C8FD0;
+      font-family: "Archivo", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .hero {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity .6s ease;
+    }
+
+    .hero.ready {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero {
+        transition: none;
+      }
+    }
+
+    .waves {
+      position: absolute;
+      inset: 0;
+      opacity: .5;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 14 C 15 4, 30 4, 45 14 S 75 24, 90 14 S 112 6, 120 14' fill='none' stroke='rgba(30,20,50,0.16)' stroke-width='1.1'/%3E%3C/svg%3E");
+      background-size: calc(120 * var(--u)) calc(28 * var(--u));
+      background-repeat: repeat;
+    }
+
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: calc(1440 * var(--u));
+      height: calc(900 * var(--u));
+      transform: translate(-50%, -50%);
+    }
+
+    body.portrait .stage {
+      width: calc(390 * var(--u));
+      height: calc(var(--hs) * var(--u));
+    }
+
+    .ring-shadow,
+    .ring {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+    }
+
+    .ring-shadow {
+      z-index: 1;
+      border-radius: 50%;
+    }
+
+    .ring {
+      z-index: 2;
+      border-radius: 50%;
+      background-repeat: no-repeat;
+      will-change: transform;
+    }
+
+    .title {
+      position: absolute;
+      left: calc(190 * var(--u));
+      top: calc(632 * var(--u));
+      z-index: 3;
+      margin: 0;
+      font-family: "Dela Gothic One", system-ui, sans-serif;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      color: var(--ink);
+      user-select: none;
+    }
+
+    body.portrait .title {
+      left: 50%;
+      top: calc(var(--title-top) * var(--u));
+      transform: translateX(-50%);
+    }
+
+    .coupe-shadow {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(25, 12, 45, .30) 0%, rgba(25, 12, 45, .14) 48%, transparent 70%);
+      pointer-events: none;
+      transform-origin: center;
+      will-change: transform;
+    }
+
+    .coupe {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: block;
+      pointer-events: none;
+      transform-origin: center;
+      will-change: transform;
+    }
+
+    .prop {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 6;
+      background-repeat: no-repeat;
+      filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgba(25, 12, 45, .22));
+      pointer-events: none;
+      transform-origin: center;
+    }
+
+    .eyebrow {
+      position: absolute;
+      left: calc(158 * var(--u));
+      top: calc(455 * var(--u));
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: calc(18 * var(--u));
+      font-family: "Archivo", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: max(9px, calc(15 * var(--u)));
+      line-height: 1;
+      letter-spacing: .42em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+      content: "";
+      width: calc(64 * var(--u));
+      height: calc(1.5 * var(--u));
+      background: currentColor;
+      flex: none;
+    }
+
+    .eyebrow::after {
+      margin-left: calc(-6 * var(--u));
+    }
+
+    body.portrait .eyebrow {
+      left: 50%;
+      top: calc(var(--copy-top) * var(--u));
+      transform: translateX(-50%);
+      font-size: max(9px, calc(12 * var(--u)));
+      gap: calc(12 * var(--u));
+    }
+
+    body.portrait .eyebrow::before,
+    body.portrait .eyebrow::after {
+      width: calc(40 * var(--u));
+    }
+
+    .flavour {
+      position: absolute;
+      left: calc(190 * var(--u));
+      top: calc(497 * var(--u));
+      z-index: 6;
+      margin: 0;
+      font-family: "Archivo", system-ui, sans-serif;
+      font-weight: 700;
+      font-size: max(11px, calc(21 * var(--u)));
+      line-height: 1.28;
+      letter-spacing: .2em;
+      color: var(--ink);
+      will-change: transform, opacity;
+    }
+
+    body.portrait .flavour {
+      left: 0;
+      right: 0;
+      top: calc((var(--copy-top) + 30) * var(--u));
+      text-align: center;
+      font-size: max(11px, calc(17 * var(--u)));
+    }
+
+    .buy {
+      position: absolute;
+      left: calc(190 * var(--u));
+      top: calc(572 * var(--u));
+      width: calc(156 * var(--u));
+      height: calc(50 * var(--u));
+      z-index: 6;
+      border: calc(2 * var(--u)) solid var(--ink);
+      border-radius: calc(8 * var(--u));
+      background: transparent;
+      color: var(--ink);
+      font-family: "Archivo", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: max(9px, calc(14 * var(--u)));
+      letter-spacing: .2em;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      cursor: pointer;
+      transition: background .25s ease, color .25s ease;
+    }
+
+    .buy:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    body.portrait .buy {
+      left: 50%;
+      top: calc((var(--copy-top) + 92) * var(--u));
+      transform: translateX(-50%);
+      width: calc(140 * var(--u));
+      height: calc(46 * var(--u));
+      font-size: max(9px, calc(13 * var(--u)));
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(20, 10, 40, .22) 100%);
+      pointer-events: none;
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: calc(26 * var(--u));
+      width: calc(60 * var(--u));
+      height: calc(60 * var(--u));
+      border: calc(1.5 * var(--u)) solid color-mix(in srgb, #fff 55%, transparent);
+      border-radius: calc(14 * var(--u));
+      background: transparent;
+      color: #fff;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      cursor: pointer;
+      transition: background .25s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, .14);
+    }
+
+    .nav-menu {
+      left: calc(40 * var(--u));
+    }
+
+    .nav-cart {
+      right: calc(40 * var(--u));
+    }
+
+    .nav-btn svg {
+      width: calc(24 * var(--u));
+      height: calc(24 * var(--u));
+      fill: none;
+      stroke: currentColor;
+    }
+
+    body.portrait .nav-btn {
+      top: calc(18 * var(--u));
+      width: calc(48 * var(--u));
+      height: calc(48 * var(--u));
+      border-radius: calc(12 * var(--u));
+    }
+
+    body.portrait .nav-btn svg {
+      width: calc(21 * var(--u));
+      height: calc(21 * var(--u));
+    }
+
+    body.portrait .nav-menu {
+      left: calc(18 * var(--u));
+    }
+
+    body.portrait .nav-cart {
+      right: calc(18 * var(--u));
+    }
+  </style>
+</head>
+<body>
+  <main class="hero" id="hero" aria-label="Gelato Lab">
+    <div class="waves"></div>
+    <div class="stage" id="stage">
+      <div class="ring-shadow" id="ringShadow"></div>
+      <div class="ring" id="ring"></div>
+      <h1 class="title" id="title">GELATO LAB</h1>
+      <div class="eyebrow" id="eyebrow">ARTISAN</div>
+      <p class="flavour" id="flavour">BERRY /<br>ROSE</p>
+      <button class="buy" type="button">BUY NOW</button>
+    </div>
+    <div class="vignette"></div>
+    <button class="nav-btn nav-menu" type="button" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button class="nav-btn nav-cart" type="button" aria-label="Cart">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.2L20 8H6.2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="9.5" cy="19.5" r="1.3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="17" cy="19.5" r="1.3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </main>
+
+  <script>
+    (() => {
+      const FLAVOURS = [
+        { name: 'BERRY /<br>ROSE',         bg: '#9C8FD0', ink: '#34284A' },
+        { name: 'PISTACHIO /<br>CREAM',    bg: '#E8A0B4', ink: '#4A1F33' },
+        { name: 'MANGO /<br>PASSION',      bg: '#F5D4BA', ink: '#5A3216' },
+        { name: 'DARK CHOC /<br>HAZELNUT', bg: '#C49A9A', ink: '#3B2222' },
+        { name: 'BLUEBERRY /<br>LAVENDER', bg: '#EBD98A', ink: '#2D2F63' },
+      ];
+
+      const BOWL_URLS = [
+        'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_062631_ec34a231-9141-457a-afd9-637effe7ec03.png&w=1400&q=90',
+        'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_062744_ac87ceec-2040-4078-80fd-6b6bf016f675.png&w=1400&q=90',
+        'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_062753_b99d867d-9f15-4cde-a4b0-08e68fe96931.png&w=1400&q=90',
+        'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_062803_7758f16c-7b82-4eb3-9c3e-aca45f2feda3.png&w=1400&q=90',
+        'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_062812_b00d1221-9fcc-425e-9c6e-a51ed94ea059.png&w=1400&q=90',
+      ];
+
+      const PROPS_URL = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061331_a11a52ac-d35b-4489-afdc-0e3d97464d02.png&w=1024&q=90';
+      const RING_URL = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061250_28696685-24a2-408e-8365-47c9b892d5cc.png&w=1024&q=90';
+
+      const PROP_BOXES = {
+        cone:   [100,  63, 249, 276],
+        rasp:   [405, 214, 137, 132],
+        blue:   [691, 130, 186, 160],
+        spoonL: [127, 381, 234, 211],
+        spoonR: [658, 380, 233, 218],
+      };
+      const PROP_KEYS = ['cone', 'rasp', 'blue', 'spoonL', 'spoonR'];
+
+      const COUPE_FILL = 0.985;
+      const RING_CX = 507.5;
+      const RING_CY = 502.5;
+      const RING_RO = 462.5;
+      const RING_RI = 354;
+      const BAND = (RING_RO + RING_RI) / 2 / RING_RO; // ~0.8827
+      const STEP = 72; // 360 / 5
+
+      const root = document.documentElement;
+      const heroEl = document.getElementById('hero');
+      const stageEl = document.getElementById('stage');
+      const ringShadowEl = document.getElementById('ringShadow');
+      const ringEl = document.getElementById('ring');
+      const titleEl = document.getElementById('title');
+      const eyebrowEl = document.getElementById('eyebrow');
+      const flavourEl = document.getElementById('flavour');
+
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let HOLD = reducedMotionQuery.matches ? 3000 : 1400;
+      let TURN = reducedMotionQuery.matches ? 1 : 500;
+      reducedMotionQuery.addEventListener('change', (e) => {
+        HOLD = e.matches ? 3000 : 1400;
+        TURN = e.matches ? 1 : 500;
+      });
+
+      // Pre-parse hex colours to [r, g, b]
+      const parsedFlavours = FLAVOURS.map((f) => ({
+        name: f.name,
+        bg: hexToRgb(f.bg),
+        ink: hexToRgb(f.ink),
+      }));
+
+      function hexToRgb(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function lerpColor(c1, c2, t) {
+        const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+        const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+        const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      // cubic-bezier(0.42, 0, 0.58, 1) solved via Newton iterations
+      function easeInOut(t) {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        const x1 = 0.42, y1 = 0, x2 = 0.58, y2 = 1;
+        const cx = 3 * x1;
+        const bx = 3 * (x2 - x1) - cx;
+        const ax = 1 - cx - bx;
+        const cy = 3 * y1;
+        const by = 3 * (y2 - y1) - cy;
+        const ay = 1 - cy - by;
+        let s = t;
+        for (let i = 0; i < 6; i++) {
+          const x = ((ax * s + bx) * s + cx) * s - t;
+          const dx = (3 * ax * s + 2 * bx) * s + cx;
+          if (Math.abs(x) < 1e-6 || dx === 0) break;
+          s -= x / dx;
+        }
+        return ((ay * s + by) * s + cy) * s;
+      }
+
+      function loadImage(url) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.alt = '';
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(img);
+          img.src = url;
+        });
+      }
+
+      // State updated by layout() and used by render(p)
+      let u = 1;
+      let portrait = false;
+      let R = 430;
+      let big = 470;
+      let small = 292;
+      let cx = 720;
+      let cy = -12;
+      let D = 2 * 430 / BAND;
+      let coupeSize = 470 / COUPE_FILL;
+      let shadowSize = 1.12 * 470;
+
+      const coupes = [];
+      const coupeShadows = [];
+      const props = {};
+      let displayedFlavourIdx = 0;
+      let currentP = 0;
+
+      function fitTitle(targetUnits) {
+        titleEl.style.fontSize = '100px';
+        const measured = titleEl.getBoundingClientRect().width;
+        if (measured > 0) {
+          titleEl.style.fontSize = `${(100 * (targetUnits * u)) / measured}px`;
+        }
+      }
+
+      function layout() {
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        portrait = W / H < 0.9;
+
+        let stageW, sh, bowlY, copyTop, titleTop;
+
+        if (portrait) {
+          document.body.classList.add('portrait');
+          u = Math.min(W / 390, H / 760);
+          stageW = 390;
+          sh = H / u;
+          root.style.setProperty('--hs', String(sh));
+
+          R = 222;
+          big = 262;
+          small = 158;
+          const stackH = big + 22 + 138 + 20 + 50;
+          const top = 82;
+          const avail = sh - 70 - top;
+          bowlY = top + Math.max(0, (avail - stackH) * 0.45) + big / 2;
+          copyTop = bowlY + big / 2 + 22;
+          titleTop = copyTop + 158;
+          root.style.setProperty('--copy-top', String(copyTop));
+          root.style.setProperty('--title-top', String(titleTop));
+        } else {
+          document.body.classList.remove('portrait');
+          u = H < 560 ? Math.min(W / 1440, H / 770) : Math.min(W / 1440, H / 900);
+          stageW = 1440;
+          R = 430;
+          big = 470;
+          small = 292;
+          bowlY = 418;
+        }
+
+        root.style.setProperty('--u', `${u}px`);
+        cx = stageW / 2;
+        cy = bowlY - R;
+        D = (2 * R) / BAND;
+        coupeSize = big / COUPE_FILL;
+        shadowSize = 1.12 * big;
+
+        // Ring & ring shadow
+        const ringPx = D * u;
+        const k = D / (2 * RING_RO);
+        const ri = (D / 2) * (RING_RI / RING_RO) * u;
+        const ro = (D / 2) * u;
+
+        ringEl.style.width = `${ringPx}px`;
+        ringEl.style.height = `${ringPx}px`;
+        ringEl.style.backgroundImage = `url("${RING_URL}")`;
+        ringEl.style.backgroundSize = `${1024 * k * u}px ${1024 * k * u}px`;
+        ringEl.style.backgroundPosition = `${(D / 2 - RING_CX * k) * u}px ${(D / 2 - RING_CY * k) * u}px`;
+
+        const mask = `radial-gradient(circle closest-side, transparent ${ri - 1}px, #000 ${ri + 0.5}px, #000 ${ro - 1.5}px, transparent ${ro}px)`;
+        ringEl.style.maskImage = mask;
+        ringEl.style.webkitMaskImage = mask;
+
+        ringShadowEl.style.width = `${ringPx}px`;
+        ringShadowEl.style.height = `${ringPx}px`;
+        ringShadowEl.style.transform = `translate(${(cx - D / 2) * u}px, ${(cy - D / 2 + 10) * u}px)`;
+        ringShadowEl.style.background =
+          `radial-gradient(circle closest-side, transparent ${ri - 10 * u}px, rgba(25, 12, 45, .16) ${ri + 6 * u}px, rgba(25, 12, 45, .16) ${ro - 4 * u}px, transparent ${ro + 14 * u}px)`;
+
+        // Bowls & bowl shadows sizing
+        for (let i = 0; i < 5; i++) {
+          coupes[i].style.width = `${coupeSize * u}px`;
+          coupes[i].style.height = `${coupeSize * u}px`;
+          coupeShadows[i].style.width = `${shadowSize * u}px`;
+          coupeShadows[i].style.height = `${shadowSize * u}px`;
+        }
+
+        // Props placement
+        let placements;
+        if (portrait) {
+          const c = bowlY;
+          const t = Math.max(titleTop, sh - 170);
+          placements = {
+            cone:   [-50, c + 150, 104, -14],
+            rasp:   [-26, c + 250,  70,   0],
+            blue:   [312, c + 170,  96,   0],
+            spoonL: [-44, t +  62, 150,   0],
+            spoonR: [284, t +  62, 150,   0],
+          };
+        } else {
+          placements = {
+            cone:   [ -34, 168, 190, -14],
+            rasp:   [  34, 340, 118,   0],
+            blue:   [1238, 360, 168,   0],
+            spoonL: [  86, 760, 210,   0],
+            spoonR: [1146, 760, 210,   0],
+          };
+        }
+
+        for (const key of PROP_KEYS) {
+          const [bx, by, bw, bh] = PROP_BOXES[key];
+          const [px, py, pw, rot] = placements[key];
+          const s = pw / bw;
+          const el = props[key];
+          el.style.width = `${pw * u}px`;
+          el.style.height = `${bh * s * u}px`;
+          el.style.backgroundSize = `${1024 * s * u}px ${688 * s * u}px`;
+          el.style.backgroundPosition = `${-bx * s * u}px ${-by * s * u}px`;
+          el.style.transform = rot
+            ? `translate(${px * u}px, ${py * u}px) rotate(${rot}deg)`
+            : `translate(${px * u}px, ${py * u}px)`;
+        }
+
+        fitTitle(portrait ? 350 : 1062);
+      }
+
+      function render(p) {
+        currentP = p;
+
+        // Ring rotation
+        ringEl.style.transform =
+          `translate(${(cx - D / 2) * u}px, ${(cy - D / 2) * u}px) rotate(${p * STEP}deg)`;
+
+        // Bowls & bowl shadows
+        for (let i = 0; i < 5; i++) {
+          let diff = ((i - p) % 5 + 5) % 5;
+          if (diff >= 2.5) diff -= 5;
+          const angle = ((90 - diff * STEP) * Math.PI) / 180;
+          const x = cx + R * Math.cos(angle);
+          const y = cy + R * Math.sin(angle);
+          const ad = Math.abs(diff);
+          const scale = ad <= 1
+            ? 1 + (small / big - 1) * ad
+            : small / big - (ad - 1) * 0.08;
+          const rotation = (p - i) * STEP;
+          const z = 4 + Math.round(100 - ad * 20);
+
+          coupes[i].style.zIndex = String(z);
+          coupes[i].style.transform =
+            `translate(${(x - coupeSize / 2) * u}px, ${(y - coupeSize / 2) * u}px) scale(${scale}) rotate(${rotation}deg)`;
+
+          coupeShadows[i].style.zIndex = String(z - 1);
+          coupeShadows[i].style.transform =
+            `translate(${(x - shadowSize / 2) * u}px, ${(y - shadowSize / 2 + 0.05 * big * scale) * u}px) scale(${scale})`;
+        }
+
+        // Colours & flavour text
+        const base = Math.floor(p);
+        const cur = ((base % 5) + 5) % 5;
+        const nxt = (cur + 1) % 5;
+        const t = p - base;
+
+        const bg = lerpColor(parsedFlavours[cur].bg, parsedFlavours[nxt].bg, t);
+        const ink = lerpColor(parsedFlavours[cur].ink, parsedFlavours[nxt].ink, t);
+        document.body.style.background = bg;
+        root.style.setProperty('--bg', bg);
+        root.style.setProperty('--ink', ink);
+
+        if (t < 0.5) {
+          if (displayedFlavourIdx !== cur) {
+            flavourEl.innerHTML = parsedFlavours[cur].name;
+            displayedFlavourIdx = cur;
+          }
+          flavourEl.style.opacity = String(1 - 2 * t);
+          flavourEl.style.transform = `translateY(${-2 * t * 8 * u}px)`;
+        } else {
+          if (displayedFlavourIdx !== nxt) {
+            flavourEl.innerHTML = parsedFlavours[nxt].name;
+            displayedFlavourIdx = nxt;
+          }
+          flavourEl.style.opacity = String(1 - 2 * (1 - t));
+          flavourEl.style.transform = `translateY(${2 * (1 - t) * 8 * u}px)`;
+        }
+      }
+
+      async function init() {
+        const [bowlImgs] = await Promise.all([
+          Promise.all(BOWL_URLS.map(loadImage)),
+          loadImage(RING_URL),
+          loadImage(PROPS_URL),
+          document.fonts.ready,
+        ]);
+
+        // Build 5 × (div.coupe-shadow + img.coupe)
+        for (let i = 0; i < 5; i++) {
+          const shadow = document.createElement('div');
+          shadow.className = 'coupe-shadow';
+          const coupe = bowlImgs[i];
+          coupe.className = 'coupe';
+          stageEl.insertBefore(shadow, eyebrowEl);
+          stageEl.insertBefore(coupe, eyebrowEl);
+          coupeShadows.push(shadow);
+          coupes.push(coupe);
+        }
+
+        // Build 5 × div.prop
+        for (const key of PROP_KEYS) {
+          const prop = document.createElement('div');
+          prop.className = 'prop';
+          prop.style.backgroundImage = `url("${PROPS_URL}")`;
+          stageEl.insertBefore(prop, eyebrowEl);
+          props[key] = prop;
+        }
+
+        layout();
+        render(0);
+
+        window.addEventListener('resize', () => {
+          layout();
+          render(currentP);
+        });
+
+        heroEl.classList.add('ready');
+
+        let step = 0;
+        let phaseStart = null;
+        let lastNow = null;
+
+        function tick(now) {
+          if (phaseStart === null) {
+            phaseStart = now;
+            lastNow = now;
+          }
+
+          if (now - lastNow > 250) {
+            phaseStart += now - lastNow;
+          }
+          lastNow = now;
+
+          let e = now - phaseStart;
+          if (e >= HOLD + TURN) {
+            step = (step + 1) % 5;
+            phaseStart += HOLD + TURN;
+            e = now - phaseStart;
+            if (e >= HOLD + TURN) {
+              phaseStart = now;
+              e = 0;
+            }
+          }
+
+          const p = e < HOLD ? step : step + easeInOut((e - HOLD) / TURN);
+          render(p);
+          requestAnimationFrame(tick);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

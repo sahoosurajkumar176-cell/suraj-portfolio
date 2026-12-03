@@ -16,15 +16,22 @@ const DIST_DIR = path.join(__dirname, 'dist');
 const MIME_TYPES = {
   '.html': 'text/html',
   '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
   '.css': 'text/css',
   '.json': 'application/json',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
+  '.mp4': 'video/mp4',
+  '.wasm': 'application/wasm',
 };
 
 const server = http.createServer(async (req, res) => {
@@ -62,10 +69,13 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Serve static files from dist/
-  let filePath = path.join(DIST_DIR, req.url === '/' ? 'index.html' : req.url.split('?')[0]);
-  
+  const cleanUrl = (req.url || '/').split('?')[0];
+  let filePath = path.join(DIST_DIR, cleanUrl === '/' ? 'index.html' : cleanUrl);
+
   fs.stat(filePath, (err, stats) => {
-    if (err || !stats.isFile()) {
+    if (!err && stats.isDirectory()) {
+      filePath = path.join(filePath, 'index.html');
+    } else if (err || !stats.isFile()) {
       filePath = path.join(DIST_DIR, 'index.html');
     }
 

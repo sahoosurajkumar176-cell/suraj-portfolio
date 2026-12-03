@@ -65,7 +65,7 @@ export default function ContactModal() {
   // Set initial service if specified
   useEffect(() => {
     if (isOpen) {
-      if (initialServiceId && !selectedServices.includes(initialServiceId)) {
+      if (initialServiceId) {
         setSelectedServices([initialServiceId]);
       } else if (selectedServices.length === 0) {
         setSelectedServices([SERVICE_OPTIONS[0].id]);
@@ -84,8 +84,8 @@ export default function ContactModal() {
     selectedServices.includes(s.id)
   );
 
-  const estimatedMin = selectedServiceObjects.reduce((acc, s) => acc + s.minFare, 0);
-  const estimatedMax = selectedServiceObjects.reduce((acc, s) => acc + s.maxFare, 0);
+  const estimatedMin = selectedServiceObjects.reduce((acc, s) => acc + (s.minFare ?? 0), 0);
+  const estimatedMax = selectedServiceObjects.reduce((acc, s) => acc + (s.maxFare ?? 0), 0);
 
   const toggleService = (id: string) => {
     setSelectedServices((prev) => {
@@ -171,7 +171,7 @@ export default function ContactModal() {
       meetingDate: wantsMeeting ? meetingDate : undefined,
       meetingTime: wantsMeeting ? meetingTime : undefined,
       estimatedRange:
-        selectedServiceObjects.length > 0
+        selectedServiceObjects.length > 0 && estimatedMax > 0
           ? { min: estimatedMin, max: estimatedMax }
           : undefined,
       submittedAt: new Date().toISOString(),
@@ -434,7 +434,7 @@ export default function ContactModal() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 gap-2.5">
                       {SERVICE_OPTIONS.map((service) => {
                         const isSelected = selectedServices.includes(service.id);
                         return (
@@ -463,7 +463,9 @@ export default function ContactModal() {
                                   {service.number} — {service.name}
                                 </span>
                                 <span className="text-[11px] opacity-60">
-                                  ₹{service.minFare.toLocaleString()} – ₹{service.maxFare.toLocaleString()}
+                                  {service.minFare !== undefined && service.maxFare !== undefined
+                                    ? `₹${service.minFare.toLocaleString()} – ₹${service.maxFare.toLocaleString()}`
+                                    : service.subtitle}
                                 </span>
                               </div>
                             </div>
@@ -715,7 +717,9 @@ export default function ContactModal() {
                             Estimated project range:
                           </span>
                           <span className="text-base sm:text-lg font-bold text-white tracking-tight">
-                            ₹{estimatedMin.toLocaleString()} – ₹{estimatedMax.toLocaleString()}
+                            {estimatedMax > 0
+                              ? `₹${estimatedMin.toLocaleString()} – ₹${estimatedMax.toLocaleString()}`
+                              : budget}
                           </span>
                         </div>
                       </div>
